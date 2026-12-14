@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>707 · Airbrakes &amp; thrust vectoring</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#11283a;--muted:#506378;--line:#d7e0e5;--teal:#00796c;--orange:#ba4a16;--bg:#f3f6f7;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button,summary,input[type=range]{cursor:pointer;touch-action:manipulation}
+button{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 12px;font-size:13px;font-weight:600}
+button:hover,summary:hover{background:#eef3f4}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #4596f5;outline-offset:3px}
+.wrap{width:min(1320px,94%);margin:auto}
+header{background:#112c3b;color:white}.mast{display:flex;align-items:center;gap:19px;min-height:60px}
+.wordmark{letter-spacing:-2px;font-size:27px;font-style:italic;font-weight:900;color:#fff;line-height:1}
+.brand,.eyebrow{letter-spacing:.12em;text-transform:uppercase;font:600 12px var(--mono)}.brand{color:#c9d9e2;padding-left:18px;border-left:1px solid #536c77}
+.verified{margin-left:auto;color:#b7f2da;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.verified:before{content:"";width:8px;height:8px;border-radius:50%;background:#59dfab}
+.hero{display:flex;align-items:center;justify-content:space-between;margin:24px 0 20px;gap:12px}
+h1{font-size:clamp(28px,3.1vw,46px);font-weight:680;line-height:1.12;letter-spacing:-.045em}.hero p{color:var(--muted);margin-top:7px}.hero .eyebrow{white-space:nowrap;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.panel,details{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px}
+.panel{padding:20px 23px 17px;display:flex;flex-direction:column}
+.paneltitle,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:21px;letter-spacing:-.025em;font-weight:680}.tag{font:600 13px var(--mono);padding:6px 9px;background:#daf3ed;border-radius:6px;color:var(--teal)}
+h2 .tag{vertical-align:2px;margin-right:10px}.right .tag{background:#ffebde;color:var(--orange)}
+.caption{font-size:14px;color:var(--muted);margin-top:7px}.small{font-size:13px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 16px;gap:10px}
+.metric{min-width:0;display:flex;flex-direction:column;gap:4px}
+.metric label,.metric span{color:var(--muted);font-size:13px}
+.metric b{font-size:clamp(21px,2.14vw,32px);letter-spacing:-.045em;line-height:1.16;font-weight:620}
+.metric b small{font-size:.6em;letter-spacing:0;margin-left:3px;font-weight:550}
+.metric:first-child b{color:var(--teal)}.right .metric:first-child b{color:var(--orange)}
+.figure{background:#f8fafb;border:1px solid #e2e9ec;border-radius:9px;display:flex;flex-direction:column;padding:10px 12px 10px;margin-bottom:16px;flex:1}
+#chart,#diagram{display:block;width:100%;height:260px;overflow:visible}
+figure{margin:0}.charthead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;flex-wrap:wrap}
+.legend{display:flex;gap:15px;font-size:12px;font-weight:600;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend span:before{content:"";width:19px;border-top:3px solid var(--teal)}
+.legend .ref:before{border-top:2px dashed #627487}
+.toggle{display:inline-flex;align-items:center;background:#e9eef1;border-radius:6px;padding:3px}
+.toggle button{border:0;border-radius:4px;padding:4px 10px;font-size:12px;background:transparent;color:var(--muted);white-space:nowrap}
+.toggle button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #17314924;color:var(--ink)}
+.scrubber{display:flex;align-items:center;gap:12px;min-height:32px;margin-top:auto}
+input[type=range]{min-width:0;width:100%;accent-color:var(--teal);margin:0;min-height:26px}.right input{accent-color:var(--orange)}
+#play{white-space:nowrap;font-size:12px;min-width:80px;padding:6px;color:var(--teal)}
+output{font:600 13px var(--mono);white-space:nowrap}
+.controls{min-height:66px}.lab{font-size:13px;font-weight:650;color:var(--muted);margin-bottom:7px}
+.cases{display:grid;gap:6px;grid-template-columns:repeat(5,1fr)}.cases button{padding:8px 4px;font:600 14px var(--mono)}
+.cases button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.note{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;color:var(--muted);font-size:13px;min-height:53px}
+.note strong{color:var(--ink);font-weight:650}.right .figure{background:#fdfaf6;border-color:#efe6dd}
+.right .charthead{color:#795035;font:600 12px var(--mono)}.right .charthead button{color:#784023;font-size:12px;padding:5px 8px;background:#fff}
+.formula{font:600 13px var(--mono);text-align:center;color:#795035;line-height:32px;margin-top:auto}
+.ticks{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+.angle-control{display:flex;flex-direction:column}
+#angleval{font-size:15px;color:var(--orange)}
+details{margin-top:15px;overflow:hidden}summary{padding:15px 21px;font-weight:630;font-size:16px}summary span{font-size:13px;color:var(--muted);float:right;font-weight:450}
+.detail{padding:0 22px 21px}h3{font-size:16px;letter-spacing:-.01em;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+th,td{border-bottom:1px solid #e4eaed;padding:9px 12px}th{font-weight:620;color:var(--muted);font-size:13px}td{font-family:var(--mono)}
+th:first-child,td:first-child{text-align:left}tbody tr.selected{background:#e7f6f2;color:#005e52}
+.scroll{overflow-x:auto}th:first-child,td:first-child{position:sticky;left:0;background:#fff}.selected td:first-child{background:#e7f6f2}.methods{display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:14px;color:var(--muted);margin:10px 0 16px}
+.methods h3{color:var(--ink)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+footer{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:19px 0 30px}
+svg text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+#diagram text{fill:#775e4e;font-size:13px}
+#diagnostic{padding:12px;margin:16px 0;background:#fee6de;border:1px solid #cb5821}
+@media(max-width:1150px){.panel{padding:17px 16px}.hero .eyebrow{display:none}.metric span{font-size:12px}.grid{gap:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+@media(max-width:930px){.grid,.methods{grid-template-columns:1fr}.wrap{max-width:740px}.metric b{font-size:28px}.caption{font-size:14px}.hero{margin:20px 0}.note{min-height:0}.methods{gap:12px}}
+@media(max-width:540px){.mast{gap:10px;min-height:54px}.brand{font-size:10px;padding-left:10px;letter-spacing:.05em}.verified{font-size:11px;gap:5px}.wordmark{font-size:23px}
+.panel{padding:14px 12px}.hero p{font-size:14px}.metrics{gap:6px;margin:17px 0 13px}.metric span{font-size:11px}.metric b{font-size:22px}.metric b small{font-size:13px}.figure{padding:8px 6px 9px}
+h2{font-size:19px}.caption{font-size:13px}.scrubber{gap:7px}#play{min-width:68px}output{font-size:11px}#chart{height:222px}#diagram{height:230px}.charthead{gap:4px}.legend{gap:10px;font-size:11px}.legend span:before{width:12px}
+.toggle button{padding:4px 6px;font-size:11px}.detail{padding:0 12px 12px}summary{font-size:15px;padding:13px}summary span{display:none}.right .charthead{font-size:11px}.formula{font-size:12px}th,td{padding:8px;font-size:12px}}
+@media print{body{background:white}header{background:white;color:black}.wordmark,.brand,.verified{color:#142c40}button,.actions,.scrubber{display:none}.grid{display:block}.panel,details{break-inside:avoid;margin:14px 0}.cases button[aria-pressed=true]{display:block;color:black}}
+</style>
+</head>
+<body>
+<header><div class="wrap mast"><span class="wordmark">707</span><span class="brand">Simulation lab / 04</span>
+<a class="verified" id="qa" href="#checks">Checking data</a></div></header>
+<main class="wrap">
+<section class="hero">
+<div><h1>Airbrakes &amp; thrust vectoring</h1><p>Compare fixed airbrake settings during an unpowered coast. Explore force direction on a separate static stand.</p></div>
+<span class="eyebrow" id="version"></span>
+</section>
+<div id="diagnostic" hidden></div>
+<noscript>Enable JavaScript in your browser to use this local report. All values are also available in the four CSV files.</noscript>
+<div class="grid">
+<section class="panel left" aria-labelledby="title-a">
+<h2 id="title-a"><span class="tag">A</span>Airbrake coast</h2>
+<p class="caption">Each case starts at the same speed. Replay stretches the coast to six seconds.</p>
+<div class="metrics" aria-live="polite">
+<div class="metric"><span>Rise above release</span><b id="rise"></b></div>
+<div class="metric"><span>Time to apex</span><b id="apex"></b></div>
+<div class="metric"><span>Rise reduction</span><b id="diff"></b></div>
+</div>
+<figure class="figure">
+<div class="charthead"><div class="legend"><span id="chosen">100% open</span><span class="ref" id="baseline">Closed</span></div>
+<div class="toggle" role="group" aria-label="Chart quantity"><button type="button" id="height" aria-pressed="true">Rise</button><button type="button" id="speed" aria-pressed="false">Speed</button><button type="button" id="work" aria-pressed="false">Drag work</button></div></div>
+<svg id="chart" role="img" aria-label="Coast profiles with time on the horizontal axis"></svg>
+<div class="scrubber"><button id="play" type="button">▶︎ Replay</button><input type="range" id="time" min="0" max="1000" value="1000" aria-label="Replay time in selected coast">
+<output id="readout" for="time"></output></div>
+</figure>
+<div class="controls">
+<p class="lab">Fixed airbrake opening</p><div id="cases" class="cases" role="group" aria-label="Select a fixed airbrake case"></div>
+</div>
+<p id="acomment" class="note"></p>
+</section>
+<section class="panel right" aria-labelledby="title-b">
+<h2 id="title-b"><span class="tag">B</span>Static thrust vector</h2>
+<p class="caption">Rotate a unit force. Its length stays constant.</p>
+<div class="metrics" aria-live="polite">
+<div class="metric"><span>Horizontal · x</span><b id="lateral"></b></div>
+<div class="metric"><span>Axial · z</span><b id="axial"></b></div>
+<div class="metric"><span>Magnitude</span><b id="length"></b></div>
+</div>
+<figure class="figure">
+<div class="charthead"><span>UNIT FORCE / X–Z PLANE</span><div><button id="flip">Mirror</button> <button id="centre">Zero</button></div></div>
+<svg id="diagram" role="img" aria-label="Vector and orthogonal projections" viewBox="0 0 360 260"></svg>
+<div class="formula" id="formula"></div>
+</figure>
+<div class="controls angle-control">
+<div class="lab flex"><label for="angle">Angle from vertical</label><output id="angleval" for="angle"></output></div>
+<input type="range" min="-45" max="45" value="30" step="1" id="angle">
+<div class="ticks" aria-hidden="true"><span>−45°</span><span>0°</span><span>+45°</span></div>
+</div>
+<p id="bcomment" class="note"></p>
+</section>
+</div>
+<details id="data" open>
+<summary>Compare all five cases <span>Rise is measured from release</span></summary>
+<div class="detail"><div class="scroll"><table aria-label="Coast summary"><thead><tr>
+<th>Opening</th><th>Rise (m)</th><th>To apex (s)</th><th>Rise reduction (%)</th><th>Energy lost to drag (J)</th><th>Energy gained in height (J)</th>
+</tr></thead><tbody id="coastrows"></tbody></table></div>
+<div class="actions"><button id="downloadA">↓ Coast summary CSV</button><button id="downloadSamples">↓ All coast samples CSV</button><button id="downloadB">↓ Vector sweep CSV</button></div></div>
+</details>
+<details id="checks">
+<summary>Methods &amp; numerical checks <span>Illustrative inputs · No hardware data</span></summary>
+<div class="detail">
+<div class="methods">
+<div><h3>A · Unpowered point mass</h3><p id="explainA"></p><p style="margin-top:9px">Drag work is integrated separately over the saved speeds and air densities. The energy check compares that work plus kinetic and potential energy with the initial kinetic energy. Replay uses straight lines between recorded points and stops at the selected apex. The slider shows simulation time throughout.</p></div>
+<div><h3>B · Fixed origin</h3><p>RocketPy matrices rotate a unit vector in the x–z plane. Dot products give signed horizontal and axial components. The angle is positive towards +x. Each percentage refers to the magnitude of the original force. Squared components sum to one.</p><p style="margin-top:9px">The stand and the coast have no connection in the model. There is no motor, feedback controller or vehicle attitude response. The checks below test numerical consistency. Physical validation would need measured data.</p></div>
+</div>
+<div class="scroll"><table aria-label="Numerical checks"><thead><tr><th>Check</th><th>Largest value</th><th>Allowed maximum</th><th>Unit</th></tr></thead><tbody id="checkrows"></tbody></table></div>
+<div class="actions"><button id="downloadQA">↓ Numerical checks CSV</button></div>
+</div></details>
+<footer><span>707 / Project 04 · Independent simulation studies</span><span id="footer"></span></footer>
+</main>
+<script id="raw" type="application/json">__STUDY_DATA__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+window.addEventListener("error", event => {
+  byId("diagnostic").hidden = false;
+  byId("diagnostic").textContent = "The report could not be displayed. " + event.message;
+});
+const data = JSON.parse(byId("raw").textContent);
+const cases = data.coast.cases, base = cases[0], inputs = data.coast.conditions;
+const teal="#00796c", grey="#627487", orange="#c14b12";
+const fmt=(n,dec=2)=>n.toFixed(dec).replace("-","−");
+const signed=(n,dec=1)=>(n>0?"+":"")+fmt(n,dec);
+const unit=(n,s,d=2)=>fmt(n,d)+"<small>"+s+"</small>";
+const row=items=>"<tr>"+items.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const label=(x,y,str,anchor="middle",style="")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" style="'+style+'">'+str+'</text>';
+const line=(x,y,x2,y2,colour,width=1,dash="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+colour+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+const dot=(x,y,r,fill,stroke="#fff")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
+const chart=byId("chart"), time=byId("time");
+let selected=cases.length-1, metric="rise_m", playing=false, raf=0;
+const shortName=()=>({rise_m:"m",vertical_speed_m_s:"m/s",drag_work_J:"J"})[metric];
+byId("version").textContent="RocketPy "+data.rocketpy;
+byId("footer").textContent=cases.reduce((n,c)=>n+c.points.length,0)+" coast samples · "+data.bench.length+" orientations · Offline report";
+byId("qa").textContent=data.checks.length+" checks passed";
+byId("qa").onclick=()=>{byId("checks").open=true;};
+byId("coastrows").innerHTML=cases.map(c=>{
+ const s=c.summary;
+ return row([s.fixed_pct+"%",fmt(s.rise_m,3),fmt(s.time_s,3),fmt(s.reduction_pct,1),fmt(s.drag_work_J,4),fmt(s.potential_gain_J,4)]);
+}).join("");
+const sci=n=>n===0?"0":Number(n.toPrecision(4)).toString();
+byId("checkrows").innerHTML=data.checks.map(c=>row([c.check,sci(c.observed),sci(c.limit),c.unit])).join("");
+byId("explainA").textContent="A "+Math.round(inputs.mass_kg*1000)+" g object starts "+inputs.start_height_m+" m above ground, moving upwards at "+inputs.speed_m_s+" m/s. A still, standard atmosphere surrounds it. The synthetic drag coefficient is "+inputs.base_cd+" + "+inputs.extra_cd+" × opening fraction, using "+inputs.area_m2+" m² of reference area. Each run is repeated with the maximum step reduced from "+(1000*data.coast.step_s)+" ms to "+(500*data.coast.step_s)+" ms.";
+function interpolate(points,t) {
+ let i=1;
+ while(i<points.length-1 && points[i].time_s<t) i++;
+ const p=points[i-1], q=points[i], u=Math.max(0,Math.min(1,(t-p.time_s)/(q.time_s-p.time_s)));
+ return p[metric]+u*(q[metric]-p[metric]);
+}
+let mapX,mapY,chartTop,chartBottom;
+function drawChart(){
+ const w=Math.max(245,chart.clientWidth), h=chart.clientHeight||240;
+ const left=31,right=w-10,top=31,bottom=h-37;
+ const grid="#dbe4e8", speed=metric==="vertical_speed_m_s", work=metric==="drag_work_J";
+ const maxY=speed?inputs.speed_m_s:work?Math.ceil(cases[cases.length-1].summary.drag_work_J*5)/5:Math.ceil(base.summary.rise_m);
+ const maxT=Math.ceil(base.summary.time_s*10)/10;
+ const x=t=>left+(right-left)*t/maxT, y=v=>bottom-(bottom-top)*v/maxY;
+ mapX=x;mapY=y;chartTop=top;chartBottom=bottom;
+ const title=speed?"Upwards speed (m/s)":work?"Energy lost to drag (J)":"Rise (m)";
+ chart.setAttribute("viewBox","0 0 "+w+" "+h);
+ chart.setAttribute("aria-label",title+" against seconds, "+cases[selected].summary.fixed_pct+"% opening and closed brake");
+ let s=label(left,16,title,"start","font-weight:600");
+ let ystep=speed?2:work?maxY/5:1;
+ for(let i=0;i<=maxY;i+=ystep) s+=line(left,y(i),right,y(i),grid)+label(left-8,y(i)+4,work?fmt(i,1):i,"end");
+ for(let i=0;i<=10;i+=w<350?3:2) {
+  let t=i/10;
+  s+=line(x(t),top,x(t),bottom,grid)+label(x(t),bottom+16,t===0?"0":fmt(t,1));
+ }
+ s+=label((left+right)/2,h-3,"Time (s)");
+ function trace(c,shade,ref){
+  const points=c.points, last=points[points.length-1];
+  const d=points.map((p,i)=>(i?"L":"M")+x(p.time_s).toFixed(2)+" "+y(Math.max(0,p[metric])).toFixed(2)).join("");
+  const px=x(last.time_s),py=y(Math.max(0,last[metric]));
+  let html='<path d="'+d+'" fill="none" stroke="'+shade+'" stroke-width="'+(ref?2.2:3)+'" stroke-linecap="round"'+(ref?' stroke-dasharray="6 6"':"")+'/>';
+  if(!speed)html+=line(px,py,px,bottom,shade,1,"3 5");
+  return html+dot(px,py,4.7,shade);
+ }
+ if(selected) s+=trace(base,grey,true);
+ s+=trace(cases[selected],teal,false);
+ chart.innerHTML=s+'<g id="cursor"></g>';drawCursor();
+}
+function drawCursor(){
+ const c=cases[selected], t=Number(time.value)/1000*c.summary.time_s;
+ const v=Math.max(0,interpolate(c.points,t)), px=mapX(t), py=mapY(v);
+ byId("cursor").innerHTML=line(px,chartTop,px,chartBottom,teal,1.2,"3 4")+dot(px,py,6.2,teal);
+ const read=fmt(t)+" s · "+fmt(v)+" "+shortName();
+ byId("readout").textContent=read;
+ time.setAttribute("aria-valuetext",read);
+}
+function pause(){
+ playing=false;cancelAnimationFrame(raf);
+ byId("play").textContent=Number(time.value)===1000?"▶︎ Replay":"▶︎ Play";
+}
+function playback(){
+ if(playing){pause();return;}
+ if(Number(time.value)===1000)time.value=0;
+ playing=true;byId("play").textContent="Ⅱ Pause";
+ const duration=6000, origin=performance.now()-Number(time.value)*duration/1000;
+ function step(now){
+  time.value=Math.min(1000,Math.max(0,(now-origin)/duration*1000));
+  drawCursor();
+  if(Number(time.value)>=1000){pause();return;}
+  raf=requestAnimationFrame(step);
+ }
+ raf=requestAnimationFrame(step);
+}
+byId("play").onclick=playback;
+time.oninput=()=>{pause();drawCursor();};
+function selectCase(i){
+ selected=i;time.value=1000;pause();
+ const s=cases[i].summary;
+ byId("rise").innerHTML=unit(s.rise_m,"m");
+ byId("apex").innerHTML=unit(s.time_s,"s");
+ byId("diff").innerHTML=unit(s.reduction_pct,"%",1);
+ byId("chosen").textContent=i?s.fixed_pct+"% open":"Closed · reference";
+ byId("baseline").style.display=i?"inline-flex":"none";
+ byId("acomment").innerHTML="<strong>"+fmt(s.drag_work_J)+" J</strong> lost to drag out of "+fmt(.5*inputs.mass_kg*inputs.speed_m_s**2)+" J at release. "+
+ (i?"The object rises "+fmt(base.summary.rise_m-s.rise_m)+" m less than with the brake closed.":"This is the reference case. The object still has drag.");
+ Array.from(byId("cases").children).forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ Array.from(byId("coastrows").children).forEach((r,j)=>r.classList.toggle("selected",j===i));
+ drawChart();
+}
+cases.forEach((c,i)=>{
+ const b=document.createElement("button");
+ b.textContent=c.summary.fixed_pct+"%";b.onclick=()=>selectCase(i);byId("cases").appendChild(b);
+});
+function plot(m){
+ metric=m;
+ byId("height").setAttribute("aria-pressed",m==="rise_m");
+ byId("speed").setAttribute("aria-pressed",m==="vertical_speed_m_s");
+ byId("work").setAttribute("aria-pressed",m==="drag_work_J");
+ drawChart();
+}
+byId("height").onclick=()=>plot("rise_m");byId("speed").onclick=()=>plot("vertical_speed_m_s");
+byId("work").onclick=()=>plot("drag_work_J");
+selectCase(selected);
+window.addEventListener("resize",drawChart);
+const angle=byId("angle"),diagram=byId("diagram");
+function vector(){
+ const a=Number(angle.value), v=data.bench.find(p=>p.angle_deg===a);
+ byId("lateral").innerHTML=signed(v.horizontal*100)+"<small>%</small>";
+ byId("axial").innerHTML=unit(100*v.axial,"%",1);
+ byId("length").textContent=fmt(v.magnitude,3);
+ byId("angleval").textContent=signed(a,0)+"°";
+ angle.setAttribute("aria-valuetext",signed(a,0)+" degrees from vertical");
+ byId("formula").textContent="x² + z² = "+fmt(v.horizontal**2 + v.axial**2,3);
+ byId("bcomment").innerHTML=a===0?"<strong>At zero degrees</strong> the entire force points along +z. Move the slider to see two perpendicular components.":"<strong>"+fmt(100*(1-v.axial),1)+"% less axial force</strong> than at zero degrees. Mirror the angle to reverse the horizontal component and keep the same axial component.";
+ const cx=180, cy=217, r=176, x=cx+r*v.horizontal, y=cy-r*v.axial;
+ const xy=(deg,rad)=>[cx+rad*Math.sin(deg*Math.PI/180),cy-rad*Math.cos(deg*Math.PI/180)];
+ let s="";
+ for(const radius of [44,88,132,176]){
+  const u=xy(-55,radius),w=xy(55,radius);
+  s+='<path d="M'+u.join(" ")+" A"+radius+" "+radius+" 0 0 1 "+w.join(" ")+'" stroke="#e8ded3" stroke-width="1" fill="none"/>';
+ }
+ for(let t=-45;t<=45;t+=5){
+  const u=xy(t,176),w=xy(t,t%15===0?184:180);
+  s+=line(u[0],u[1],w[0],w[1],"#a5907c",1.1);
+  if(t%15===0){const q=xy(t,200);s+=label(q[0],q[1]+4,signed(t,0)+"°");}
+ }
+ s+=line(cx,cy,cx,28,"#b5a796",1,"5 4")+line(15,cy,345,cy,"#b5a796");
+ s+=label(344,cy+19,"+x","end")+label(16,cy+19,"−x","start")+label(cx,cy+22,"Origin");
+ if(a!==0){
+  s+=line(cx,cy,cx,y,"#5b6a78",3.4)+line(cx,cy,x,cy,"#5b6a78",3.4);
+  s+=line(cx,y,x,y,"#a29283",1.6,"4 4")+line(x,y,x,cy,"#a29283",1.6,"4 4");
+  const u=xy(a,43);
+  s+='<path d="M180 174 A43 43 0 0 '+(a>0?1:0)+" "+u.join(" ")+'" fill="none" stroke="'+orange+'" stroke-width="2.5"/>';
+ }
+ const head=xy(a,r-15), wing=7.5;
+ s+=line(cx,cy,head[0],head[1],orange,4.8);
+ s+='<polygon points="'+x+','+y+' '+(head[0]+wing*v.axial)+','+(head[1]+wing*v.horizontal)+' '+(head[0]-wing*v.axial)+','+(head[1]-wing*v.horizontal)+'" fill="'+orange+'"/>';
+ s+=dot(cx,cy,5,"#273c4c","#f8f6f2");
+ s+=label(a>0?cx-11:cx+11,119,"+z",a>0?"end":"start","font-weight:bold");
+ diagram.innerHTML=s;
+ diagram.setAttribute("aria-label","Unit force at "+a+" degrees. Horizontal "+fmt(v.horizontal,3)+", axial "+fmt(v.axial,3));
+}
+angle.oninput=vector;
+byId("flip").onclick=()=>{angle.value=-Number(angle.value);vector();};
+byId("centre").onclick=()=>{angle.value=0;vector();};
+vector();
+function csv(button,filename,rows) {
+ byId(button).onclick=()=>{
+  const keys=Object.keys(rows[0]);
+  const field=value=>typeof value==="number"?String(value):'"'+String(value).replace(/"/g,'""')+'"';
+  const body=[keys.join(","),...rows.map(r=>keys.map(k=>field(r[k])).join(","))].join("\r\n")+"\r\n";
+  const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.download=filename;a.href=url;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ };
+}
+csv("downloadA","coast_summary.csv",cases.map(c=>c.summary));
+csv("downloadSamples","coast_samples.csv",cases.flatMap(c=>c.points.map(p=>({fixed_pct:c.summary.fixed_pct,...p}))));
+csv("downloadB","bench_vectors.csv",data.bench);
+csv("downloadQA","checks.csv",data.checks);
+</script>
+</body>
+</html>

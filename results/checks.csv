@@ -1,0 +1,7 @@
+check,observed,limit,unit
+Vertical speed at apex,2.7914653568869574e-07,0.0001,m/s
+Side displacement,0.0,1e-08,m
+Energy residual,0.010928069085414632,0.05,%
+Rise change at half step,1.4352519173144174e-10,1e-05,m
+Squared length error,2.220446049250313e-16,1e-12,ratio
+Mirror symmetry error,0.0,1e-12,ratio
